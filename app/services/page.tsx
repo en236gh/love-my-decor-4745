@@ -86,6 +86,46 @@ export default function ServicesPage() {
       <Navbar />
 
       <main className="pb-20">
+        {/* step indicator */}
+        <header className="pt-8 pb-4 px-6 sm:px-8 md:px-10">
+          <div className="text-xs font-medium uppercase text-gray-500">
+            Step 1 of 3
+          </div>
+
+          <div className="mt-3 flex items-center gap-4">
+            {/* service */}
+            <div className="flex items-center gap-2">
+              <div className="w-6 h-6 bg-[#C8326B] rounded-full flex items-center justify-center text-white text-[10px]">
+                S
+              </div>
+              <span className="text-sm font-semibold">Service</span>
+            </div>
+            <div className="flex-1 h-px bg-gray-200" />
+
+            {/* technician */}
+            <div className="flex items-center gap-2">
+              <div className="w-6 h-6 bg-gray-200 rounded-full flex items-center justify-center text-gray-500 text-[10px]">
+                T
+              </div>
+              <span className="text-sm font-semibold text-gray-500">Technician</span>
+            </div>
+            <div className="flex-1 h-px bg-gray-200" />
+
+            {/* time */}
+            <div className="flex items-center gap-2">
+              <div className="w-6 h-6 bg-gray-200 rounded-full flex items-center justify-center text-gray-500 text-[10px]">
+                ⏰
+              </div>
+              <span className="text-sm font-semibold text-gray-500">
+                Time
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-4 text-right text-sm text-gray-600">
+            Service Selection
+          </div>
+        </header>
         {/* Popular */}
         <section
           className={`px-6 sm:px-8 md:px-10 pt-8 pb-12 ${

@@ -2,6 +2,8 @@
 
 import LottiePlayer from "./LottiePlayer";
 
+
+
 type HeroTitleProps = {
   loaded: boolean;
 };
@@ -14,19 +16,22 @@ export default function HeroTitle({ loaded }: HeroTitleProps) {
           loaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
         } transition-all duration-700 delay-150`}
       >
-        <h1 className="font-extrabold leading-none m-0 select-none text-[clamp(80px,16vw,148px)] -tracking-[0.045em]">
-          <span
-            className="inline-block bg-clip-text text-transparent"
-            style={{
-              backgroundImage:
-                "linear-gradient(90deg, #be185d 0%, #fbcfe8 50%, #be185d 100%)",
-              backgroundSize: "200% 100%",
-              animation: "heroGradientMove 10s linear infinite",
-            }}
-          >
-            NailTech
-          </span>
-        </h1>
+        {/* container for title and spline scene */}
+        <div className="flex items-center">
+          <h1 className="font-extrabold leading-none m-0 select-none text-[clamp(80px,16vw,148px)] -tracking-[0.045em]">
+            <span
+              className="inline-block bg-clip-text text-transparent"
+              style={{
+                backgroundImage:
+                  "linear-gradient(90deg, #be185d 0%, #fbcfe8 50%, #be185d 100%)",
+                backgroundSize: "200% 100%",
+                animation: "heroGradientMove 10s linear infinite",
+              }}
+            >
+              NailTech
+            </span>
+          </h1>
+        </div>
       </section>
       {/* animation and description below title */}
       <section

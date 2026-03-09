@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 
 export type ServiceCardData = {
   image: string;
@@ -38,12 +39,12 @@ export default function ServiceCard({ service }: ServiceCardProps) {
         <p className="text-[13px] text-gray-500 font-normal leading-snug mb-5 flex-1">
           {service.description}
         </p>
-        <button
-          type="button"
-          className="block mx-auto px-8 py-3 rounded-md bg-[#C8326B] text-white font-semibold text-[15px] lowercase hover:bg-[#b02a5c] transition-all duration-200"
+        <Link
+          href="/technicians"
+          className="block mx-auto px-8 py-3 rounded-md bg-[#C8326B] text-white font-semibold text-[15px] lowercase hover:bg-[#b02a5c] transition-all duration-200 text-center"
         >
           book now
-        </button>
+        </Link>
       </div>
     </article>
   );
