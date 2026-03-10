@@ -1,94 +1,96 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+
+const DEALS = [
+  {
+    image: "/360_F_305994968_PvVpaCqstAqnpV6NOoUbgY39aNdIOaae.jpg",
+    save: "K40",
+    discount: "25% Off",
+  },
+  {
+    image: "/Acrylicfinal-edbb8f27de244f009084056edd62709d.jpg",
+    save: "K30",
+    discount: "20% Off",
+  },
+  {
+    image: "/images.jpg",
+    save: "K50",
+    discount: "30% Off",
+  },
+  {
+    image: "/istockphoto-1461739328-612x612.jpg",
+    save: "K25",
+    discount: "15% Off",
+  },
+];
 
 type GreatDealsSectionProps = {
   loaded: boolean;
 };
 
 export default function GreatDealsSection({ loaded }: GreatDealsSectionProps) {
-  const [hovered, setHovered] = useState(false);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isAnimating, setIsAnimating] = useState(false);
+  
+  const scrollDown = () => {
+    window.scrollBy({
+      top: window.innerHeight,
+      behavior: "smooth",
+    });
+  };
 
-  // Number of cards in the visible stack.
-  const totalCards = 3;
+  const [cards, setCards] = useState(DEALS);
+  const [dragX, setDragX] = useState(0);
+  const [leaveDir, setLeaveDir] = useState<"left" | "right" | null>(null);
+  const [hasInteracted, setHasInteracted] = useState(false);
 
-  useEffect(() => {
-    // handled below with refs so we can pause on hover
-  }, []);
+  const startX = useRef<number | null>(null);
 
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const handleMouseDown = (e: React.MouseEvent) => {
+    if (e.button !== 0) return;
+    startX.current = e.clientX;
 
-  useEffect(() => {
-    // Pause auto-slide while hovering the top card
-    if (hovered) {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-      intervalRef.current = null;
+    if (!hasInteracted) setHasInteracted(true);
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (startX.current === null) return;
+    const diff = e.clientX - startX.current;
+    setDragX(diff);
+  };
+
+  const handleMouseUp = () => {
+    if (startX.current === null) return;
+
+    const threshold = 80;
+
+    if (dragX < -threshold) {
+      setLeaveDir("left");
+    } else if (dragX > threshold) {
+      setLeaveDir("right");
+    } else {
+      setDragX(0);
+      startX.current = null;
       return;
     }
 
-    intervalRef.current = setInterval(() => {
-      setIsAnimating(true);
+    setTimeout(() => {
+      setCards((prev) => {
+        const next = [...prev];
+        const first = next.shift();
+        if (first) next.push(first);
+        return next;
+      });
 
-      timeoutRef.current = setTimeout(() => {
-        setCurrentIndex((prev) => (prev + 1) % totalCards);
-        setIsAnimating(false);
-      }, 700); // match animation duration
-    }, 5000);
+      setDragX(0);
+      setLeaveDir(null);
+    }, 300);
 
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-      intervalRef.current = null;
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-      timeoutRef.current = null;
-    };
-  }, [hovered, totalCards]);
-
-  const getCardBgClass = (variant: number) => {
-    if (variant === 0) return "bg-[#111]"; // black
-    if (variant === 1) return "bg-[#e91e8c]"; // pink
-    return "bg-[#b85c52]"; // brown
+    startX.current = null;
   };
-
-  const CardContent = ({
-    variant,
-    enableHover = false,
-    className = "",
-  }: {
-    variant: number;
-    enableHover?: boolean;
-    className?: string;
-  }) => (
-    <div
-      onMouseEnter={enableHover ? () => setHovered(true) : undefined}
-      onMouseLeave={enableHover ? () => setHovered(false) : undefined}
-      className={`h-[360px] rounded-[22px] flex items-center justify-center cursor-pointer shadow-[0_20px_60px_rgba(0,0,0,0.35)] transform ${
-        hovered ? "scale-[1.015]" : "scale-100"
-      } transition-transform duration-300 ${getCardBgClass(variant)} ${className}`}
-    >
-      <div
-        className={`w-20 h-20 rounded-full border-[3.5px] border-white flex items-center justify-center transition-transform ${
-          hovered ? "scale-[1.08]" : "scale-100"
-        }`}
-      >
-        <svg
-          width="28"
-          height="28"
-          viewBox="0 0 24 24"
-          fill="white"
-          className="ml-1"
-        >
-          <polygon points="5,3 19,12 5,21" />
-        </svg>
-      </div>
-    </div>
-  );
 
   return (
     <section
-      className={`px-8 pb-[80px] max-w-[860px] mx-auto ${
+      className={`relativepx-8 pb-[80px] max-w-[860px] mx-auto ${
         loaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
       } transition-all duration-700 delay-300`}
     >
@@ -96,32 +98,67 @@ export default function GreatDealsSection({ loaded }: GreatDealsSectionProps) {
         Great Deals
       </h2>
 
-      <div className="relative w-full pb-[52px] pr-6">
-        {/* Stacked cards */}
-        <div className="relative z-10 h-[360px]">
-          {/* Bottom card (third in sequence) */}
-          <div className="absolute inset-0 scale-[0.9] -translate-x-6 translate-y-6 -rotate-6 opacity-55 pointer-events-none">
-            <CardContent variant={(currentIndex + 2) % totalCards} />
-          </div>
+      <div
+        className="relative h-[360px] w-full flex items-center justify-center"
+        onContextMenu={(e) => e.preventDefault()}
+      >
+        {/* VISIBLE SWIPE PROMPT */}
+        {!hasInteracted && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center z-20 pointer-events-none">
+            <p className="text-white text-2xl font-bold mb-4 animate-bounce">
+              Swipe Cards 
 
-          {/* Middle card (next in sequence) */}
-          <div className="absolute inset-0 scale-[0.96] -translate-x-3 translate-y-3 -rotate-3 opacity-80 pointer-events-none">
-            <CardContent variant={(currentIndex + 1) % totalCards} />
+              ←        →      
+            </p>
+            <div className="flex gap-6">
+              <div className="w-10 h-10 border-b-4 border-r-4 border-white rotate-138 animate-bounce"></div>
+              <div className="w-10 h-10 border-b-4 border-r-4 border-white -rotate-45 animate-bounce"></div>
+            </div>
           </div>
+        )}
 
-          {/* Top card (current) sliding only to the left */}
-          <div
-            className={`absolute inset-0 -rotate-1 transition-all duration-700 ${
-              isAnimating
-                ? "-translate-x-[120%] opacity-0"
-                : "translate-x-0 opacity-100"
-            }`}
-          >
-            <CardContent variant={currentIndex} enableHover />
-          </div>
-        </div>
+        {cards.slice(0, 3).map((deal, i) => {
+          const isTop = i === 0;
+
+          return (
+            <div
+              key={deal.image}
+              onMouseDown={isTop ? handleMouseDown : undefined}
+              onMouseMove={isTop ? handleMouseMove : undefined}
+              onMouseUp={isTop ? handleMouseUp : undefined}
+              onMouseLeave={isTop ? handleMouseUp : undefined}
+              style={{
+                backgroundImage: `url(${deal.image})`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+                transform: isTop
+                  ? leaveDir === "left"
+                    ? "translateX(-130%) rotate(-15deg)"
+                    : leaveDir === "right"
+                    ? "translateX(130%) rotate(15deg)"
+                    : `translateX(${dragX}px) rotate(${dragX * 0.05}deg)`
+                  : `scale(${1 - i * 0.05}) translateY(${i * 12}px)`,
+                zIndex: 10 - i,
+              }}
+              className="absolute w-full h-[360px] rounded-[22px] shadow-[0_20px_60px_rgba(0,0,0,0.35)] transition-transform duration-300 cursor-grab active:cursor-grabbing overflow-hidden"
+            >
+              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent"></div>
+
+              <div className="absolute inset-0 flex items-end justify-between p-8">
+                <div className="text-white">
+                  <p className="text-[34px] font-light tracking-tight">Save</p>
+                  <p className="text-[48px] font-bold leading-none">{deal.save}</p>
+                </div>
+
+                <div className="bg-red-500 text-white px-4 py-2 rounded-xl font-semibold text-[18px] shadow-md">
+                  {deal.discount}
+                </div>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </section>
+    
   );
 }
-
